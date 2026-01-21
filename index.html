@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محاضرات الرنين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #202124;
+            --accent-color: #0056b3;
+            --nav-bg: #f8f9fa;
+            --highlight: #e8f0fe;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 90px;
+            min-height: 100vh;
+            overscroll-behavior-y: none;
+        }
+
+        .content-container {
+            padding: 30px 25px;
+            max-width: 800px;
+            margin: 0 auto;
+            direction: ltr; 
+        }
+
+        p {
+            line-height: 2.2;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: justify;
+            color: #333;
+        }
+
+        .title-text {
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #000;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        .sub-title {
+            font-weight: bold;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+            margin-top: 30px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .lecture-image-container {
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .lecture-image {
+            max-width: 100%;
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            border: 1px solid #eee;
+        }
+
+        .clickable {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 2px;
+            transition: background 0.2s;
+        }
+
+        .clickable:active {
+            background-color: var(--highlight);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--nav-bg);
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            direction: rtl; 
+        }
+
+        .nav-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background-color: #e0e0e0;
+            color: #999;
+            box-shadow: none;
+        }
+
+        .page-counter {
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            color: #555;
+            background: #e9ecef;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+        }
+
+        .sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            backdrop-filter: blur(3px);
+        }
+
+        .sheet-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sheet-content {
+            background: white;
+            width: 100%;
+            max-height: 85vh;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 25px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            overflow-y: auto;
+            direction: rtl;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+        }
+
+        .sheet-overlay.active .sheet-content {
+            transform: translateY(0);
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .sheet-title {
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .close-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .interactive-word {
+            display: inline-block;
+            cursor: pointer;
+            padding: 2px 3px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin: 0 1px;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .interactive-word:hover {
+            background-color: #f0f4f8;
+            border-bottom-color: var(--accent-color);
+        }
+
+        .interactive-word:active, .interactive-word.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-bottom-color: transparent;
+        }
+
+        .text-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .label {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: bold;
+        }
+
+        .english-text {
+            font-family: 'Roboto', sans-serif;
+            direction: ltr;
+            font-size: 1.2rem;
+            color: #212529;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.15rem;
+            color: #198754; 
+            line-height: 1.7;
+        }
+
+        .selected-word-box {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            margin-top: 10px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .selected-word-box.show {
+            display: block;
+        }
+
+        .sw-english {
+            font-family: 'Roboto', sans-serif;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .sw-arabic {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="content-container" id="contentArea"></div>
+
+    <div class="bottom-nav">
+        <button class="nav-btn" id="nextBtn" onclick="changePage(1)">
+            التالي
+            <span>&#8592;</span>
+        </button>
+        
+        <div class="page-counter" id="pageIndicator">1 / 3</div>
+        
+        <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">
+            <span>&#8594;</span>
+            السابق
+        </button>
+    </div>
+
+    <div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet(event)">
+        <div class="sheet-content">
+            <div class="sheet-header">
+                <span class="sheet-title">الترجمة والتحليل</span>
+                <button class="close-btn" onclick="toggleSheet(false)">&times;</button>
+            </div>
+            <div id="sheetBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- القاموس الشامل ---
+        const dictionary = {
+            "the": "الـ", "of": "من/لـ", "in": "في", "and": "و", "is": "هو/يكون", 
+            "are": "هم/يكونون", "to": "إلى/لـ", "a": "أداة تنكير", "an": "أداة تنكير", 
+            "with": "مع", "without": "بدون", "or": "أو", "by": "بواسطة", "that": "الذي/ذلك",
+            "which": "الذي/التي", "this": "هذا", "these": "هؤلاء/هذه", "it": "هو/هي",
+            "can": "يمكن", "be": "يكون", "from": "من", "for": "لأجل", "on": "على", 
+            "so": "لذلك", "such": "مثل", "as": "كـ/مثل", "at": "عند/في", "but": "لكن", 
+            "mostly": "غالباً", "most": "معظم/الأكثر", "some": "بعض", "one": "واحد", 
+            "once": "بمجرد/حالما", "very": "جداً", "more": "أكثر", "less": "أقل",
+            "up": "أعلى", "down": "أسفل", "about": "حول", "between": "بين", 
+            "many": "العديد", "usually": "عادةً", "especially": "خصوصاً", "due": "بسبب",
+            "mainly": "بشكل أساسي", "what": "ماذا/ما", "you": "أنت", "do": "تفعل",
+
+            "hardware": "أجهزة/مكونات", "scanner": "جهاز فحص", "scanners": "أجهزة فحص",
+            "mri": "الرنين المغناطيسي", "magnetic": "مغناطيسي", "resonance": "رنين", "imaging": "تصوير",
+            "variety": "نوع/تنوع", "varieties": "أنواع/أشكال",
+            "magnet": "مغناطيس", "magnets": "مغناطيسات",
+            "permanent": "دائم", "resistive": "مقاوم", "superconducting": "فائق التوصيل",
+            "superconductor": "فائق التوصيل", "superconductors": "فائقات التوصيل",
+            "conductivity": "توصيل", "superconductivity": "التوصيل الفائق",
+            "type": "نوع", "types": "أنواع",
+            "opening": "فتحة/مفتوح", "open": "مفتوح", "bore": "نفق/تجويف",
+            "helium": "هيليوم", "liquid": "سائل", "coolant": "مادة تبريد",
+            "field": "مجال", "fields": "مجالات", "strength": "قوة/شدة", "strengths": "قوى/شدات",
+            "high": "عالي", "low": "منخفض/ناصي",
+            "static": "ثابت/ساكن", "bo": "المجال الثابت",
+            "tesla": "تسلا (وحدة قياس)", "gauss": "كاوس (وحدة قياس)",
+            "system": "نظام", "systems": "أنظمة",
+            "design": "تصميم", "designs": "تصاميم",
+            
+            "choice": "اختيار", "governed": "محكوم/يعتمد على", "intend": "تنوي/تقصد", 
+            "cost": "تكلفة", "costs": "تكاليف",
+            "offer": "تقدم/تعرض", "quality": "جودة", "image": "صورة", "images": "صور",
+            "better": "أفضل", "faster": "أسرع", "scanning": "مسح/فحص",
+            "wider": "أوسع", "range": "مدى/نطاق", "application": "تطبيق", "applications": "تطبيقات",
+            "counterpart": "نظير/مثيل", "counterpart's": "الخاص بنظيرها",
+            "create": "ينشئ", "created": "مخلوق/يتم إنشاؤه", 
+            "electromagnet": "مغناطيس كهربائي", "electromagnets": "مغناطيسات كهربائية",
+            "originates": "ينشأ/ينبع", "ferromagnetic": "فيرمغناطيسي (قابل للتمغنط)", 
+            "material": "مادة", "materials": "مواد",
+            "lose": "يفقد", "loses": "يفقد", "remains": "يبقى", "remain": "تبقى",
+            "over": "عبر/مرور", "time": "وقت/زمن", "weakening": "ضعف/إضعاف",
+            "weight": "وزن", "consideration": "اعتبار", "considerations": "اعتبارات",
+            "limited": "محدود", "limit": "حد", "maximum": "أقصى", "unit": "وحدة",
+            "ample": "وافر/واسع", "space": "مساحة/فضاء", 
+            "comfortable": "مريح", "patient": "مريض", "patients": "مرضى",
+            "accommodates": "يستوعب", "accommodate": "يستوعب",
+            "extremely": "للغاية/جداً", "large": "كبير/ضخم", "larger": "أكبر",
+            "reduce": "يقلل", "reduces": "يقلل", 
+            "anxiety": "قلق/خوف", "claustrophobia": "رهاب الأماكن الضيقة", 
+            "claustrophobic": "يعاني رهاب الأماكن الضيقة", "tendency": "ميل", "tendencies": "ميول",
+            "structure": "هيكل/بنية", "structures": "هياكل/بنية",
+            "category": "فئة", "categories": "فئات", "use": "استخدام", "used": "مستخدم",
+            "loop": "حلقة", "loops": "حلقات/لفات", "wire": "سلك", "wires": "أسلاك",
+            "wrap": "لف", "wrapped": "ملفوف", "around": "حول", "cylinder": "اسطوانة",
+            "electric": "كهربائي", "electrical": "كهربائي",
+            "current": "تيار", "currents": "تيارات", "pass": "يمر", "passed": "ممرر", "passing": "مار/مرور",
+            "utilize": "يستخدم", "utilizes": "يستخدم", "principle": "مبدأ", "principles": "مبادئ",
+            "electromagnetism": "الكهرومغناطيسية", "generate": "توليد", "generated": "مولد",
+            "scrap": "خردة/سكراب", "yard": "ساحة", "yards": "ساحات", "pick": "التقاط/شيل",
+            "power": "طاقة", "run": "تشغيل/ركض", "running": "تشغيل",
+            "natural": "طبيعي", "resistance": "مقاومة", 
+            "produce": "ينتج", "heat": "حرارة", "require": "يتطلب", "requires": "يتطلب",
+            "significant": "مهم/كبير", "cooling": "تبريد", "coil": "ملف", "coils": "ملفات",
+            "iron-core": "قلب حديدي", "air-core": "قلب هوائي", "core": "قلب/لب",
+            "surround": "يحيط", "surrounded": "محاط", 
+            "kelvin": "كلفن (وحدة حرارة)", "energized": "مُنشط/مشحون", 
+            "homogeneity": "تجانس", "homogeneous": "متجانس",
+            "vacuum": "فراغ", "vessel": "وعاء", "vessels": "أوعية", 
+            "shield": "درع/عازل", "shields": "دروع/عوازل", 
+            "boil": "يغلي", "refill": "إعادة تعبئة", "refills": "إعادة تعبئة",
+            "alloy": "سبيكة", "metal": "معدن", 
+            "conduct": "يوصل", "conducts": "يوصل", 
+            "combine": "يدمج", "combines": "يدمج/يجمع",
+            "trend": "توجه/صيحة", "versus": "ضد/مقابل", 
+            "obviously": "بوضوح", "desirable": "مرغوب", "tell": "يخبر",
+            "manufacturing": "تصنيع", "limitation": "محدد/قيد", "limitations": "محددات/قيود",
+            "technical/structural": "تقنية/هيكلية", "technical": "تقني", "structural": "هيكلي",
+            "niobium-tin": "نيوبيوم-قصدير", "niobium-titanium": "نيوبيوم-تيتانيوم",
+            "today's": "في الوقت الحاضر", "commonly": "بشكل شائع",
+            "won't": "لن", "will": "سوف", "not": "لا/ليس", "need": "يحتاج", "any": "أي"
+        };
+
+        const pages = [
+            {
+                // الصفحة الأولى: نص + نص + صورة
+                content: [
+                    {
+                        text: "1.1 The Hardware of MRI",
+                        trans: "مكونات جهاز الرنين",
+                        isTitle: true
+                    },
+                    {
+                        text: "Scanners of magnetic resonance imaging (MRI) come in many varieties. There is a permanent magnet type, resistive, superconducting, and opening or bore, with or without helium, high field strength or low.",
+                        trans: "أجهزة الرنين المغناطيسي تجي بأنواع مختلفة. اكو نوع المغناطيس الدائمي، والمقاوم، وفائق التوصيل، واكو المفتوح أو النفق، ومع هيليوم أو بدون، وبمجال عالي أو ناصي."
+                    },
+                    {
+                        text: "The choice of magnet mainly governed by what you intend to do, and the cost. Field magnets offer high quality image better, faster scanning and a wider range of applications, but they are more cost than their counterpart's field is low.",
+                        trans: "اختيار المغناطيس يعتمد عالشغل اللي تريده والتكلفة. مغناطيسات المجال العالي تنطي جودة صورة أحسن ومسح أسرع وتطبيقات أوسع، بس تكلفتها أغلى من نظيراتها ذات المجال الناصي."
+                    },
+                    {
+                        text: "1.2 Magnet Types",
+                        trans: "أنواع المغناطيسات",
+                        isTitle: true
+                    },
+                    {
+                        text: "The static magnetic field (Bo) in MRI systems can be created by: Permanent magnets and Electromagnets.",
+                        trans: "المجال المغناطيسي الثابت (Bo) يتولد بطريقتين: مغناطيسات دائمية أو مغناطيسات كهربائية."
+                    },
+                    {
+                        text: "1.2.1 Permanent Magnets",
+                        trans: "المغناطيسات الدائمية",
+                        isSubTitle: true
+                    },
+                    {
+                        text: "A permanent magnet that originates from permanently ferromagnetic materials, which does not lose the magnet field, that remains over time without weakening.",
+                        trans: "المغناطيس الدائمي يجي من مواد فيرمغناطيسية دائمية، ما تفقد مجالها، وتبقى بمرور الزمن بدون ما تضعف."
+                    },
+                    {
+                        text: "Due to weight considerations, these types of magnets are usually limited to maximum field strengths of 0.4 T (the unit for magnetic field strength is Tesla: 1 Tesla = 10000 Gauss).",
+                        trans: "بسبب وزنها، هاي الأنواع عادةً محدودة بقوة مجال أقصاها 0.4 تسلا (وحدة قياس المجال هي التسلا، 1 تسلا = 10000 كاوس)."
+                    },
+                    // --- مكان الصورة الأولى (نهاية السلايد 1) ---
+                    {
+                        type: 'image',
+                        src: 'mri_open_system.jpg' 
+                    },
+                    {
+                        text: "Figure 1: Open MRI system OPER",
+                        trans: "الشكل 1: نظام رنين مفتوح",
+                        isCaption: true
+                    }
+                ]
+            },
+            {
+                // الصفحة الثانية: نصوص فقط (بدون صور)
+                content: [
+                    {
+                        text: "Permanent magnets have usually an open design system (see Figure 1) which has ample open space which is more comfortable for the patient.",
+                        trans: "المغناطيسات الدائمية عادةً تكون بتصميم مفتوح، يوفر مساحة واسعة ومريحة للمريض."
+                    },
+                    {
+                        text: "So, the open design accommodates extremely large patients and dramatically reduces anxiety for all patients especially those who have claustrophobic tendencies or have larger body structures.",
+                        trans: "لذلك، التصميم المفتوح يستوعب المرضى الأحجامهم كلش جبيرة، ويقلل القلق والخوف بشكل كبير عند الكل، خصوصاً اللي عندهم رهاب الأماكن الضيقة."
+                    },
+                    {
+                        text: "1.2.2 Electromagnets",
+                        trans: "المغناطيسات الكهربائية",
+                        isTitle: true
+                    },
+                    {
+                        text: "There are two categories can be used in MR scanner: Resistive and Superconducting Magnets",
+                        trans: "اكو فئتين نستخدمهم: المغناطيسات المقاومة والمغناطيسات فائقة التوصيل."
+                    },
+                    {
+                        text: "1.2.2.1. Resistive Magnets",
+                        trans: "المغناطيسات المقاومة",
+                        isSubTitle: true
+                    },
+                    {
+                        text: "Resistive magnets are made from loops of wire wrapped around a cylinder through which a large electric current is passed.",
+                        trans: "المغناطيسات المقاومة مصنوعة من لفات أسلاك ملفوفة حول أسطوانة ويمر بيها تيار كهربائي عالي."
+                    },
+                    {
+                        text: "These magnets are very large that utilizes the principles of electromagnetism to generate the magnetic field, like the ones used in scrap yards to pick up cars.",
+                        trans: "هاي المغناطيسات ضخمة وتستخدم الكهرومغناطيسية لتوليد المجال، مثل اللي يستخدموها بساحات السكراب لرفع السيارات."
+                    },
+                    {
+                        text: "They are lower in cost, but need a lot of power to run that means, large current values which runs through loops of wire because of the natural resistance of the wire.",
+                        trans: "هي رخيصة، بس تحتاج طاقة عالية للتشغيل، يعني تيار عالي يمر بالأسلاك بسبب المقاومة الطبيعية للسلك."
+                    },
+                    {
+                        text: "Therefore, they produce a lot of heat, which requires significant cooling of the magnet coils. Resistive magnets come in two general categories: iron-core and air-core.",
+                        trans: "لهذا السبب، تنتج حرارة عالية، وتحتاج تبريد قوي للملفات. وتجي بنوعين: قلب حديدي وقلب هوائي."
+                    },
+                    {
+                        text: "Resistive magnets are typically limited to maximum field strengths can be up to 0.6 Tesla. They usually have an open design, which reduces claustrophobia. Figure 2 shows Hitachi's Airis 0.3 Tesla (air-core) system.",
+                        trans: "قوتها محدودة بحد أقصى 0.6 تسلا. وتصميمها غالباً مفتوح يقلل الخوف. الشكل 2 يوضح نظام Hitachi Airis."
+                    },
+                    {
+                        text: "1.2.2.2 Superconducting Magnets",
+                        trans: "المغناطيسات فائقة التوصيل",
+                        isSubTitle: true
+                    },
+                    {
+                        text: "Superconducting magnets are Today's most commonly used in MRIs. These superconductors, such as niobium-tin and niobium-titanium are used to make the coil windings for superconducting magnets.",
+                        trans: "هي الأكثر استخداماً اليوم. نستخدم مواد فائقة التوصيل مثل نيوبيوم-قصدير ونيوبيوم-تيتانيوم لصناعة الملفات."
+                    },
+                    {
+                        text: "The magnetic field is generated by a passing electrical current through coils of wire. The wire is surrounded with a coolant, such as liquid helium, to reduce the electric resistance of the wire.",
+                        trans: "المجال يتولد بمرور تيار كهربائي بالملفات. السلك محاط بمادة تبريد (هيليوم سائل) لتقليل المقاومة."
+                    },
+                    {
+                        text: "At 4 Kelvin (-269 Co) electric wire loses its resistance (Figure 3).",
+                        trans: "بدرجة 4 كلفن، السلك يفقد مقاومته تماماً (الشكل 3)."
+                    }
+                ]
+            },
+            {
+                // الصفحة الثالثة: تكملة النص + صورة
+                content: [
+                    {
+                        text: "Once a system is energized, it won't lose its magnetic field.",
+                        trans: "بمجرد شحن النظام، ما راح يفقد مجاله المغناطيسي."
+                    },
+                    {
+                        text: "Superconductivity allows for systems with very high field strengths up to 12 Tesla. The ones that are most used in clinical environments run at 1.5 Tesla.",
+                        trans: "التوصيل الفائق يسمح بمجالات عالية توصل لـ 12 تسلا. بس بالمستشفيات نستخدم 1.5 تسلا."
+                    },
+                    {
+                        text: "Most superconducting magnets are bore type magnets. A number of vacuum vessels, which act as temperature shields, surround the core. These shields are necessary to prevent the helium to boil off too quickly.",
+                        trans: "أغلبها نوع النفق. القلب محاط بأوعية مفرغة تشتغل كعوازل حرارة لمنع الهيليوم من الغليان بسرعة."
+                    },
+                    {
+                        text: "Another advantage of superconducting magnets is the high magnetic field homogeneity.",
+                        trans: "ميزة أخرى هي التجانس العالي للمجال المغناطيسي."
+                    },
+                    {
+                        text: "In 1997 Toshiba introduced the world's first open superconducting magnet. The system uses a special metal alloy, which conducts the low temperature needed for superconductivity.",
+                        trans: "بـ 1997 توشيبا قدمت أول مغناطيس فائق التوصيل مفتوح. يستخدم سبيكة خاصة توصل البرودة."
+                    },
+                    {
+                        text: "The advantage of this is that the system does not need any helium refills, which dramatically reduces running costs. The open design reduces anxiety and claustrophobia. Figure 9.4 shows Toshiba's OPART 0.35 Tesla system, which combines an open design with the advantages related to superconducting magnets.",
+                        trans: "الميزة أن النظام ما يحتاج تعبئة هيليوم، فيقلل التكاليف. والتصميم المفتوح يقلل القلق. الشكل يوضح نظام توشيبا OPART."
+                    },
+                    {
+                        text: "The current trend in magnet design is low field open design versus high field bore design. Obviously, it would be desirable to combine the two, and only time will tell whether this can be done within reasonable manufacturing costs and technical/structural limitations.",
+                        trans: "التوجه الحالي هو المنافسة بين التصميم المفتوح (مجال ناصي) وتصميم النفق (مجال عالي). الأفضل ندمجهم، والوقت راح يثبت اذا ممكن هالشي بتكلفة معقولة."
+                    },
+                    // --- مكان الصورة الأخيرة ---
+                    {
+                        type: 'image',
+                        src: 'toshiba_opart.jpg' 
+                    }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        function renderPage() {
+            const container = document.getElementById('contentArea');
+            const data = pages[currentIndex];
+            
+            document.getElementById('pageIndicator').innerText = `${currentIndex + 1} / ${pages.length}`;
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === pages.length - 1;
+
+            let html = '';
+            
+            data.content.forEach((item, idx) => {
+                if (item.type === 'image') {
+                    // عرض الصور
+                    html += `
+                        <div class="lecture-image-container">
+                            <img src="${item.src}" alt="Lecture Image" class="lecture-image">
+                        </div>
+                    `;
+                } else {
+                    let cssClass = "clickable";
+                    if (item.isTitle) cssClass += " title-text";
+                    if (item.isSubTitle) cssClass += " sub-title";
+                    if (item.isCaption) cssClass = "label"; 
+
+                    html += `<p class="${cssClass}" onclick="analyzeSentence(${idx})">${item.text}</p>`;
+                }
+            });
+
+            container.innerHTML = html;
+            window.scrollTo(0,0);
+        }
+
+        function analyzeSentence(idx) {
+            const data = pages[currentIndex].content[idx];
+            
+            if(!data.text) return; 
+            
+            const originalText = data.text;
+            const words = originalText.split(' ');
+            let interactiveText = '';
+
+            words.forEach(word => {
+                const cleanWordForLookup = word.replace(/[.,()?!:;]/g, '').toLowerCase();
+                interactiveText += `<span class="interactive-word" onclick="showWordMeaning('${cleanWordForLookup}', this, '${word}')">${word}</span> `;
+            });
+
+            const sheetBody = document.getElementById('sheetBody');
+            sheetBody.innerHTML = `
+                <div class="text-box">
+                    <span class="label">اضغط على أي كلمة لمعرفة معناها:</span>
+                    <div class="english-text">${interactiveText}</div>
+                </div>
+
+                <div class="text-box">
+                    <span class="label">الترجمة العراقية:</span>
+                    <div class="arabic-text">${data.trans}</div>
+                </div>
+
+                <div id="selectedWordBox" class="selected-word-box">
+                    <span id="swEnglish" class="sw-english"></span>
+                    <span id="swArabic" class="sw-arabic"></span>
+                </div>
+            `;
+
+            toggleSheet(true);
+        }
+
+        function showWordMeaning(cleanWord, element, originalWord) {
+            document.querySelectorAll('.interactive-word').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            const translation = dictionary[cleanWord] || "---"; 
+            
+            const box = document.getElementById('selectedWordBox');
+            const enSpan = document.getElementById('swEnglish');
+            const arSpan = document.getElementById('swArabic');
+
+            enSpan.innerText = originalWord.replace(/[.,()?!:;]/g, ''); 
+            arSpan.innerText = translation;
+
+            box.classList.remove('show');
+            void box.offsetWidth; 
+            box.classList.add('show');
+        }
+
+        function toggleSheet(show) {
+            const overlay = document.getElementById('sheetOverlay');
+            if (show) {
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function closeSheet(e) {
+            if (e.target.id === 'sheetOverlay') {
+                toggleSheet(false);
+            }
+        }
+
+        function changePage(dir) {
+            currentIndex += dir;
+            renderPage();
+        }
+
+        renderPage();
+
+    </script>
+</body>
+</html>
